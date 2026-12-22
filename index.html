@@ -1091,12 +1091,6 @@
         if (key === selectedCalDateKey) cell.classList.add("selected");
 
         let html = `<div class="cal-day-num num">${d}</div>`;
-        if (totals.income > 0) {
-          html += `<div class="cal-amt num text-green">+${totals.income.toLocaleString()}</div>`;
-        }
-        if (totals.expense > 0) {
-          html += `<div class="cal-amt num text-red">-${totals.expense.toLocaleString()}</div>`;
-        }
         if (totals.count >= stampSettings.minCount) {
           html += `<div class="cal-stamp">${stampSettings.text || "済"}</div>`;
         }
