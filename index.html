@@ -39,6 +39,7 @@
       margin-left: auto;
       margin-right: auto;
       line-height: 1.5;
+      overflow-x: hidden;
     }
 
     .num {
@@ -160,13 +161,23 @@
     .form-row input,
     .form-row select {
       width: 100%;
+      max-width: 100%;
+      min-width: 0;
       padding: 9px 10px;
       border: 1px solid var(--line);
       border-radius: 2px;
-      font-size: 15px;
+      font-size: 16px;
       background: #fffefb;
       color: var(--ink-main);
       font-family: inherit;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+    .form-row input[type="date"] {
+      display: block;
+      width: 100%;
+      min-width: 0;
+      text-align: left;
     }
     .form-row input:focus,
     .form-row select:focus {
@@ -175,8 +186,11 @@
     }
     .inline-2col {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
       gap: 10px;
+    }
+    .inline-2col > div {
+      min-width: 0;
     }
     .cat-chips {
       display: flex;
@@ -782,7 +796,7 @@
       </div>
     </div>
 
-    <!-- 追加：データのバックアップ／同期 -->
+    <!-- データのバックアップ／同期 -->
     <div class="card">
       <h2>データの書き出し・読み込み</h2>
       <p class="cat-sub" style="margin-bottom: 10px;">
@@ -1515,7 +1529,7 @@
       document.getElementById("input-memo").value = "";
     });
 
-    // 追加：JSON書き出し
+    // JSON書き出し
     document.getElementById("export-json-btn").addEventListener("click", function() {
       const payload = {
         exportedAt: new Date().toISOString(),
@@ -1536,7 +1550,7 @@
       showToast("JSONファイルを書き出しました");
     });
 
-    // 追加：JSON読み込み
+    // JSON読み込み
     const importFileInput = document.getElementById("import-json-file");
     document.getElementById("import-json-btn").addEventListener("click", function() {
       importFileInput.value = "";
