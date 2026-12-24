@@ -16,6 +16,7 @@
       --accent-green: #3a6b52;
       --accent-amber: #a86c2a;
       --accent-red: #b23a32;
+      --accent-blue: #3a5a78;
       --stamp-red: #c0392b;
       --serif: "Yu Mincho", "Hiragino Mincho ProN", "Noto Serif JP", Georgia, serif;
       --sans: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
@@ -94,7 +95,7 @@
     }
     .tab-btn {
       flex: 1;
-      padding: 8px 8px;
+      padding: 8px 4px;
       border: 1px solid transparent;
       border-bottom: none;
       border-radius: 3px 3px 0 0;
@@ -103,7 +104,8 @@
       font-size: 13px;
       font-weight: bold;
       cursor: pointer;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.03em;
+      white-space: nowrap;
     }
     .tab-btn.active {
       background: var(--bg-sheet);
@@ -144,6 +146,65 @@
       margin: 0;
       padding-top: 6px;
       border-top: 1px dashed var(--line);
+    }
+
+    /* 今日の習慣トグル */
+    .habit-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .habit-toggle-btn {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: 2px;
+      background: #fffefb;
+      color: var(--ink-main);
+      font-size: 13px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+    .habit-toggle-btn .habit-status {
+      font-family: var(--serif);
+      font-size: 12px;
+      padding: 2px 6px;
+      border: 1px solid var(--line);
+      border-radius: 2px;
+      color: var(--ink-faint);
+      background: var(--bg-paper);
+    }
+    .habit-toggle-btn.done {
+      border-color: var(--stamp-red);
+      background: #fdf6f4;
+    }
+    .habit-toggle-btn.done .habit-status {
+      border-color: var(--stamp-red);
+      color: var(--stamp-red);
+      background: #fffefb;
+      font-weight: 700;
+    }
+
+    .weight-inline-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 76px;
+      gap: 8px;
+      align-items: stretch;
+    }
+    .weight-badge {
+      display: inline-block;
+      font-size: 10px;
+      padding: 1px 6px;
+      margin-left: 6px;
+      border-radius: 2px;
+      background: var(--accent-green);
+      color: #fdfbf6;
+      font-weight: bold;
+      vertical-align: middle;
     }
 
     /* 入力フォーム・チップボタン */
@@ -197,7 +258,8 @@
       gap: 8px;
       align-items: stretch;
     }
-    .amount-submit-row .primary-btn {
+    .amount-submit-row .primary-btn,
+    .weight-inline-row .primary-btn {
       padding: 0 8px;
       white-space: nowrap;
       font-size: 14px;
@@ -310,7 +372,8 @@
       overflow: hidden;
     }
     .period-btn,
-    .filter-btn {
+    .filter-btn,
+    .cal-mode-btn {
       border: none;
       border-right: 1px solid var(--line);
       background: transparent;
@@ -320,11 +383,13 @@
       cursor: pointer;
     }
     .period-btn:last-child,
-    .filter-btn:last-child {
+    .filter-btn:last-child,
+    .cal-mode-btn:last-child {
       border-right: none;
     }
     .period-btn.active,
-    .filter-btn.active {
+    .filter-btn.active,
+    .cal-mode-btn.active {
       background: var(--ink-main);
       color: #fdfbf6;
       font-weight: bold;
@@ -412,6 +477,7 @@
     }
     .text-green { color: var(--accent-green); }
     .text-red { color: var(--accent-red); }
+    .text-blue { color: var(--accent-blue); }
 
     /* 履歴一覧 */
     .history-item {
@@ -480,11 +546,16 @@
     }
 
     /* カレンダー＆ハンコ */
+    .cal-mode-bar {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 10px;
+    }
     .cal-nav {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
       padding-bottom: 8px;
       border-bottom: 1px solid var(--line);
     }
@@ -516,10 +587,10 @@
       padding-bottom: 6px;
     }
     .cal-weekday.sun { color: var(--accent-red); }
-    .cal-weekday.sat { color: #3a5a78; }
+    .cal-weekday.sat { color: var(--accent-blue); }
     .cal-cell {
       position: relative;
-      min-height: 58px;
+      min-height: 54px;
       border: 1px solid var(--line-soft);
       border-radius: 2px;
       padding: 4px 2px;
@@ -545,39 +616,92 @@
     .cal-day-num {
       font-size: 12px;
       font-weight: bold;
-      margin-bottom: 2px;
       z-index: 1;
     }
-    .cal-amt {
-      font-size: 9px;
-      line-height: 1.25;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      max-width: 100%;
-      z-index: 1;
-    }
-    /* 朱肉風ハンコ */
+    /* 朱肉風ハンコ（中央配置・見やすさ重視） */
     .cal-stamp {
       position: absolute;
-      right: 2px;
-      bottom: 2px;
-      width: 24px;
-      height: 24px;
+      left: 50%;
+      bottom: 5px;
+      width: 26px;
+      height: 26px;
       border: 1.5px solid var(--stamp-red);
       box-shadow: inset 0 0 0 1px rgba(192, 57, 43, 0.25);
       border-radius: 50%;
       color: var(--stamp-red);
       font-family: var(--serif);
-      font-size: 10px;
+      font-size: 11px;
       font-weight: 700;
       display: flex;
       align-items: center;
       justify-content: center;
-      transform: rotate(-12deg);
-      opacity: 0.78;
-      background: rgba(253, 251, 246, 0.65);
+      transform: translateX(-50%) rotate(-12deg);
+      opacity: 0.85;
+      background: rgba(253, 251, 246, 0.72);
       pointer-events: none;
+    }
+    .cal-stamp.strength {
+      border-color: var(--accent-blue);
+      box-shadow: inset 0 0 0 1px rgba(58, 90, 120, 0.25);
+      color: var(--accent-blue);
+    }
+    .cal-stamp.walk {
+      border-color: var(--accent-green);
+      box-shadow: inset 0 0 0 1px rgba(58, 107, 82, 0.25);
+      color: var(--accent-green);
+    }
+    /* 選択日の習慣＆体重サマリー */
+    .cal-day-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px dashed var(--line-soft);
+    }
+    .meta-pill {
+      font-size: 12px;
+      padding: 3px 8px;
+      border: 1px solid var(--line);
+      border-radius: 2px;
+      color: var(--ink-sub);
+      background: var(--bg-paper);
+    }
+    .meta-pill.on {
+      border-color: var(--ink-main);
+      color: var(--ink-main);
+      font-weight: bold;
+      background: #fffefb;
+    }
+
+    /* 体重グラフ */
+    .weight-chart-wrap {
+      width: 100%;
+      overflow-x: auto;
+      padding: 4px 0;
+    }
+    .weight-summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+      text-align: center;
+    }
+    .weight-stat {
+      border: 1px solid var(--line-soft);
+      background: #fffefb;
+      border-radius: 2px;
+      padding: 8px 4px;
+    }
+    .weight-stat-label {
+      font-size: 11px;
+      color: var(--ink-sub);
+    }
+    .weight-stat-val {
+      font-family: var(--serif);
+      font-size: 17px;
+      font-weight: 700;
+      margin-top: 2px;
     }
 
     /* トースト通知 */
@@ -619,6 +743,7 @@
   <div class="tabs">
     <button id="tab-home" class="tab-btn active">ホーム</button>
     <button id="tab-calendar" class="tab-btn">カレンダー</button>
+    <button id="tab-weight" class="tab-btn">体重</button>
     <button id="tab-settings" class="tab-btn">設定</button>
   </div>
 
@@ -675,6 +800,31 @@
       </div>
     </div>
 
+    <!-- 今日の習慣＆体重 -->
+    <div class="card">
+      <h2>今日の習慣</h2>
+      <div class="habit-grid">
+        <button type="button" id="toggle-strength-btn" class="habit-toggle-btn">
+          <span>自重トレ</span>
+          <span class="habit-status" id="strength-status">未</span>
+        </button>
+        <button type="button" id="toggle-walk-btn" class="habit-toggle-btn">
+          <span>徒歩30分+</span>
+          <span class="habit-status" id="walk-status">未</span>
+        </button>
+      </div>
+      <div class="form-row" style="margin-bottom: 0;">
+        <label for="home-weight-input">
+          今日の体重（kg）
+          <span id="weight-day-badge" class="weight-badge hidden">記録曜日</span>
+        </label>
+        <div class="weight-inline-row">
+          <input type="number" id="home-weight-input" class="num" step="0.1" inputmode="decimal" placeholder="例: 68.5">
+          <button type="button" id="home-weight-save-btn" class="primary-btn">記録</button>
+        </div>
+      </div>
+    </div>
+
     <!-- カテゴリー別ペース -->
     <div class="card">
       <div class="card-header">
@@ -720,6 +870,13 @@
   <!-- 画面2：カレンダー -->
   <div id="view-calendar" class="hidden">
     <div class="card">
+      <div class="cal-mode-bar">
+        <div class="period-toggle">
+          <button type="button" class="cal-mode-btn active" data-calmode="budget">家計簿</button>
+          <button type="button" class="cal-mode-btn" data-calmode="strength">自重トレ</button>
+          <button type="button" class="cal-mode-btn" data-calmode="walk">徒歩30分+</button>
+        </div>
+      </div>
       <div class="cal-nav">
         <button id="cal-prev-btn" class="cal-nav-btn">＜ 前月</button>
         <span id="cal-month-label" class="cal-nav-title num"></span>
@@ -735,21 +892,62 @@
         <div class="cal-weekday sat">土</div>
       </div>
       <div id="cal-days-grid" class="cal-grid"></div>
-      <p class="cat-sub num" style="margin-top: 12px; font-weight: bold; color: var(--accent-red);">
+      <p class="cat-sub num" id="cal-summary-line" style="margin-top: 12px; font-weight: bold; color: var(--accent-red);">
         今期の記録達成：<span id="cycle-stamp-count">0</span> 日 / 全<span id="cycle-total-days">31</span>日（<span id="cycle-stamp-rate">0</span>%）
       </p>
-      <p class="cat-sub" style="margin-top: 4px;">
-        ※1日 <span id="stamp-goal-label">1</span>回以上の記録で「<span id="stamp-text-label">済</span>」印がつきます
-      </p>
+      <p class="cat-sub" id="cal-hint-line" style="margin-top: 4px;"></p>
     </div>
 
     <div class="card">
-      <h2 id="cal-detail-title">選択した日の明細</h2>
+      <h2 id="cal-detail-title">選択した日の記録</h2>
+      <div class="cal-day-meta" id="cal-day-meta"></div>
       <div id="cal-detail-list"></div>
     </div>
   </div>
 
-  <!-- 画面3：設定 -->
+  <!-- 画面3：体重 -->
+  <div id="view-weight" class="hidden">
+    <div class="card">
+      <h2>体重を記録・修正</h2>
+      <div class="inline-2col form-row">
+        <div>
+          <label for="weight-input-date">日付</label>
+          <input type="date" id="weight-input-date">
+        </div>
+        <div>
+          <label for="weight-input-val">体重（kg）</label>
+          <input type="number" id="weight-input-val" class="num" step="0.1" inputmode="decimal" placeholder="例: 68.5">
+        </div>
+      </div>
+      <button type="button" id="weight-save-btn" class="primary-btn">体重を保存する</button>
+    </div>
+
+    <div class="card">
+      <h2>体重の推移</h2>
+      <div class="weight-summary-grid">
+        <div class="weight-stat">
+          <div class="weight-stat-label">最新</div>
+          <div class="weight-stat-val num" id="weight-latest-val">--</div>
+        </div>
+        <div class="weight-stat">
+          <div class="weight-stat-label">初回比</div>
+          <div class="weight-stat-val num" id="weight-diff-val">--</div>
+        </div>
+        <div class="weight-stat">
+          <div class="weight-stat-label">最小</div>
+          <div class="weight-stat-val num" id="weight-min-val">--</div>
+        </div>
+      </div>
+      <div class="weight-chart-wrap" id="weight-chart-container"></div>
+    </div>
+
+    <div class="card">
+      <h2>記録一覧</h2>
+      <div id="weight-history-list"></div>
+    </div>
+  </div>
+
+  <!-- 画面4：設定 -->
   <div id="view-settings" class="hidden">
     <div class="card">
       <h2>印鑑（記録達成）の設定</h2>
@@ -759,11 +957,28 @@
           <input type="number" id="setting-stamp-min" class="num" min="1" max="20" value="1">
         </div>
         <div>
-          <label for="setting-stamp-text">印の文字（1〜2文字）</label>
+          <label for="setting-stamp-text">家計簿の印の文字</label>
           <input type="text" id="setting-stamp-text" maxlength="2" value="済" placeholder="例: 済、花">
         </div>
       </div>
       <button id="save-stamp-btn" class="primary-btn">印鑑設定を保存</button>
+    </div>
+
+    <div class="card">
+      <h2>体重記録の曜日設定</h2>
+      <div class="form-row">
+        <label for="setting-weight-day">目安の曜日（ホーム画面でバッジ表示）</label>
+        <select id="setting-weight-day">
+          <option value="0">日曜日</option>
+          <option value="1">月曜日</option>
+          <option value="2">火曜日</option>
+          <option value="3">水曜日</option>
+          <option value="4">木曜日</option>
+          <option value="5">金曜日</option>
+          <option value="6" selected>土曜日</option>
+        </select>
+      </div>
+      <button id="save-weight-day-btn" class="primary-btn">曜日設定を保存</button>
     </div>
 
     <div class="card">
@@ -811,7 +1026,7 @@
     <div class="card">
       <h2>データの書き出し・読み込み</h2>
       <p class="cat-sub" style="margin-bottom: 10px;">
-        端末間のデータ移行や、定期的なバックアップ（JSON形式）に使用できます。
+        端末間のデータ移行や、定期的なバックアップ（JSON形式）に使用できます。運動・体重データも一緒に保存されます。
       </p>
       <div class="btn-row">
         <button type="button" id="export-json-btn" class="secondary-btn">JSON書き出し</button>
@@ -851,10 +1066,17 @@
       minCount: 1,
       text: "済"
     };
+    // 追加：習慣ログ（{ "YYYY-MM-DD": { strength: true, walk: false } }）
+    let habitLogs = {};
+    // 追加：体重ログ（{ "YYYY-MM-DD": 68.5 }）
+    let weightLogs = {};
+    // 追加：体重記録の目安曜日（6 = 土曜日）
+    let weightDaySetting = 6;
 
     let selectedCategoryId = categories[0] ? categories[0].id : null;
     let editingCategoryId = null;
     let currentHistoryFilter = "all";
+    let currentCalMode = "budget"; // "budget" | "strength" | "walk"
 
     function loadData() {
       const saved = localStorage.getItem(STORAGE_KEY);
@@ -865,6 +1087,9 @@
         if (Array.isArray(data.transactions)) transactions = data.transactions;
         if (data.cycleSettings) cycleSettings = data.cycleSettings;
         if (data.stampSettings) stampSettings = data.stampSettings;
+        if (data.habitLogs && typeof data.habitLogs === "object") habitLogs = data.habitLogs;
+        if (data.weightLogs && typeof data.weightLogs === "object") weightLogs = data.weightLogs;
+        if (typeof data.weightDaySetting === "number") weightDaySetting = data.weightDaySetting;
       } catch (e) {
         console.error("読み込み失敗:", e);
       }
@@ -875,7 +1100,10 @@
         categories: categories,
         transactions: transactions,
         cycleSettings: cycleSettings,
-        stampSettings: stampSettings
+        stampSettings: stampSettings,
+        habitLogs: habitLogs,
+        weightLogs: weightLogs,
+        weightDaySetting: weightDaySetting
       }));
     }
 
@@ -896,9 +1124,11 @@
 
     let calYear = todayStart.getFullYear();
     let calMonth = todayStart.getMonth();
-    let selectedCalDateKey = toDateKey(todayStart);
+    const todayKeyStr = toDateKey(todayStart);
+    let selectedCalDateKey = todayKeyStr;
 
-    document.getElementById("input-date").value = toDateKey(todayStart);
+    document.getElementById("input-date").value = todayKeyStr;
+    document.getElementById("weight-input-date").value = todayKeyStr;
 
     function toDateKey(dateObj) {
       const y = dateObj.getFullYear();
@@ -964,7 +1194,7 @@
     function isInPeriod(txDateStr, period, cycle) {
       const tx = new Date(txDateStr);
       if (period === "day") {
-        return toDateKey(tx) === toDateKey(todayStart);
+        return toDateKey(tx) === todayKeyStr;
       } else if (period === "week") {
         return tx >= startOfWeek && tx <= new Date(todayStart.getFullYear(), todayStart.getMonth(), todayStart.getDate(), 23, 59, 59, 999);
       } else {
@@ -1046,32 +1276,40 @@
       });
     }
 
+    // 今日の習慣＆体重UIの描画
+    function renderTodayHabits() {
+      const log = habitLogs[todayKeyStr] || { strength: false, walk: false };
+      const strengthBtn = document.getElementById("toggle-strength-btn");
+      const strengthStatus = document.getElementById("strength-status");
+      const walkBtn = document.getElementById("toggle-walk-btn");
+      const walkStatus = document.getElementById("walk-status");
+
+      strengthBtn.classList.toggle("done", !!log.strength);
+      strengthStatus.textContent = log.strength ? "済" : "未";
+      walkBtn.classList.toggle("done", !!log.walk);
+      walkStatus.textContent = log.walk ? "済" : "未";
+
+      const badge = document.getElementById("weight-day-badge");
+      badge.classList.toggle("hidden", todayStart.getDay() !== weightDaySetting);
+
+      const homeWeightInput = document.getElementById("home-weight-input");
+      homeWeightInput.value = weightLogs[todayKeyStr] !== undefined ? weightLogs[todayKeyStr] : "";
+    }
+
     function renderCalendar() {
       const cycle = getCurrentCycle();
       document.getElementById("cal-month-label").textContent = `${calYear}年${calMonth + 1}月`;
-      document.getElementById("stamp-goal-label").textContent = stampSettings.minCount;
-      document.getElementById("stamp-text-label").textContent = stampSettings.text || "済";
 
       const grid = document.getElementById("cal-days-grid");
       grid.innerHTML = "";
 
       const firstDayOfWeek = new Date(calYear, calMonth, 1).getDay();
       const daysInCalMonth = new Date(calYear, calMonth + 1, 0).getDate();
-      const todayKey = toDateKey(todayStart);
 
-      const dailyTotals = {};
+      const dailyCounts = {};
       transactions.forEach(function(tx) {
-        const d = new Date(tx.date);
-        const key = toDateKey(d);
-        if (!dailyTotals[key]) {
-          dailyTotals[key] = { income: 0, expense: 0, count: 0 };
-        }
-        dailyTotals[key].count++;
-        if (tx.type === "income") {
-          dailyTotals[key].income += tx.amount;
-        } else {
-          dailyTotals[key].expense += tx.amount;
-        }
+        const key = toDateKey(new Date(tx.date));
+        dailyCounts[key] = (dailyCounts[key] || 0) + 1;
       });
 
       for (let i = 0; i < firstDayOfWeek; i++) {
@@ -1083,16 +1321,26 @@
       for (let d = 1; d <= daysInCalMonth; d++) {
         const cellDate = new Date(calYear, calMonth, d);
         const key = toDateKey(cellDate);
-        const totals = dailyTotals[key] || { income: 0, expense: 0, count: 0 };
+        const hLog = habitLogs[key] || {};
 
         const cell = document.createElement("div");
         cell.className = "cal-cell";
-        if (key === todayKey) cell.classList.add("today");
+        if (key === todayKeyStr) cell.classList.add("today");
         if (key === selectedCalDateKey) cell.classList.add("selected");
 
         let html = `<div class="cal-day-num num">${d}</div>`;
-        if (totals.count >= stampSettings.minCount) {
-          html += `<div class="cal-stamp">${stampSettings.text || "済"}</div>`;
+        if (currentCalMode === "budget") {
+          if ((dailyCounts[key] || 0) >= stampSettings.minCount) {
+            html += `<div class="cal-stamp">${stampSettings.text || "済"}</div>`;
+          }
+        } else if (currentCalMode === "strength") {
+          if (hLog.strength) {
+            html += `<div class="cal-stamp strength">筋</div>`;
+          }
+        } else if (currentCalMode === "walk") {
+          if (hLog.walk) {
+            html += `<div class="cal-stamp walk">歩</div>`;
+          }
         }
         cell.innerHTML = html;
 
@@ -1104,28 +1352,51 @@
         grid.appendChild(cell);
       }
 
-      const cycleDayCounts = {};
-      transactions.forEach(function(tx) {
-        const d = new Date(tx.date);
-        if (d >= cycle.start && d <= cycle.end) {
-          const key = toDateKey(d);
-          cycleDayCounts[key] = (cycleDayCounts[key] || 0) + 1;
+      // 今期の達成日数カウント
+      let stampedDays = 0;
+      for (let t = new Date(cycle.start); t <= cycle.end; t.setDate(t.getDate() + 1)) {
+        const k = toDateKey(t);
+        if (currentCalMode === "budget") {
+          if ((dailyCounts[k] || 0) >= stampSettings.minCount) stampedDays++;
+        } else if (currentCalMode === "strength") {
+          if (habitLogs[k] && habitLogs[k].strength) stampedDays++;
+        } else if (currentCalMode === "walk") {
+          if (habitLogs[k] && habitLogs[k].walk) stampedDays++;
         }
-      });
-
-      const stampedDays = Object.values(cycleDayCounts).filter(function(cnt) {
-        return cnt >= stampSettings.minCount;
-      }).length;
+      }
 
       const stampRate = cycle.totalDays > 0 ? Math.round((stampedDays / cycle.totalDays) * 100) : 0;
+      const summaryLine = document.getElementById("cal-summary-line");
+      const hintLine = document.getElementById("cal-hint-line");
 
       document.getElementById("cycle-stamp-count").textContent = stampedDays;
       document.getElementById("cycle-total-days").textContent = cycle.totalDays;
       document.getElementById("cycle-stamp-rate").textContent = stampRate;
 
+      if (currentCalMode === "budget") {
+        summaryLine.style.color = "var(--accent-red)";
+        hintLine.textContent = `※1日 ${stampSettings.minCount}回以上の記録で「${stampSettings.text || "済"}」印がつきます`;
+      } else if (currentCalMode === "strength") {
+        summaryLine.style.color = "var(--accent-blue)";
+        hintLine.textContent = "※自重トレーニングを「済」にした日に「筋」印がつきます";
+      } else {
+        summaryLine.style.color = "var(--accent-green)";
+        hintLine.textContent = "※徒歩（30分以上）を「済」にした日に「歩」印がつきます";
+      }
+
+      // 選択日の詳細表示
       const parts = selectedCalDateKey.split("-");
       document.getElementById("cal-detail-title").textContent =
-        `${Number(parts[1])}月${Number(parts[2])}日の明細`;
+        `${Number(parts[1])}月${Number(parts[2])}日の記録`;
+
+      const metaEl = document.getElementById("cal-day-meta");
+      const selHabit = habitLogs[selectedCalDateKey] || {};
+      const selWeight = weightLogs[selectedCalDateKey];
+      metaEl.innerHTML = `
+        <span class="meta-pill ${selHabit.strength ? "on" : ""}">自重トレ：${selHabit.strength ? "済" : "未"}</span>
+        <span class="meta-pill ${selHabit.walk ? "on" : ""}">徒歩30分+：${selHabit.walk ? "済" : "未"}</span>
+        <span class="meta-pill num ${selWeight !== undefined ? "on" : ""}">体重：${selWeight !== undefined ? `${selWeight.toFixed(1)} kg` : "--"}</span>
+      `;
 
       const detailList = document.getElementById("cal-detail-list");
       detailList.innerHTML = "";
@@ -1135,12 +1406,133 @@
         .sort(function(a, b) { return new Date(b.date) - new Date(a.date); });
 
       if (dayTx.length === 0) {
-        detailList.innerHTML = `<p class="empty-msg">この日の記録はありません。</p>`;
+        detailList.innerHTML = `<p class="empty-msg">この日の家計簿記録はありません。</p>`;
         return;
       }
 
       dayTx.forEach(function(tx) {
         detailList.appendChild(createHistoryRow(tx));
+      });
+    }
+
+    // 体重タブの描画
+    function renderWeightTab() {
+      const entries = Object.keys(weightLogs)
+        .filter(function(k) { return typeof weightLogs[k] === "number" && !isNaN(weightLogs[k]); })
+        .sort()
+        .map(function(k) { return { date: k, value: weightLogs[k] }; });
+
+      const latestEl = document.getElementById("weight-latest-val");
+      const diffEl = document.getElementById("weight-diff-val");
+      const minEl = document.getElementById("weight-min-val");
+      const chartContainer = document.getElementById("weight-chart-container");
+      const listEl = document.getElementById("weight-history-list");
+
+      if (entries.length === 0) {
+        latestEl.textContent = "--";
+        diffEl.textContent = "--";
+        diffEl.className = "weight-stat-val num";
+        minEl.textContent = "--";
+        chartContainer.innerHTML = `<p class="empty-msg">体重を記録するとここに折れ線グラフが表示されます。</p>`;
+        listEl.innerHTML = `<p class="empty-msg">まだ体重の記録がありません。</p>`;
+        return;
+      }
+
+      const latest = entries[entries.length - 1].value;
+      const first = entries[0].value;
+      const diff = latest - first;
+      const minVal = Math.min.apply(null, entries.map(function(e) { return e.value; }));
+      const maxVal = Math.max.apply(null, entries.map(function(e) { return e.value; }));
+
+      latestEl.textContent = `${latest.toFixed(1)} kg`;
+      diffEl.textContent = `${diff > 0 ? "+" : ""}${diff.toFixed(1)} kg`;
+      diffEl.className = "weight-stat-val num " + (diff < 0 ? "text-green" : diff > 0 ? "text-red" : "");
+      minEl.textContent = `${minVal.toFixed(1)} kg`;
+
+      // SVG 折れ線グラフ生成
+      const W = 320;
+      const H = 160;
+      const padL = 36;
+      const padR = 16;
+      const padT = 18;
+      const padB = 26;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+
+      const yMin = Math.floor((minVal - 0.5) * 2) / 2;
+      const yMax = Math.ceil((maxVal + 0.5) * 2) / 2;
+      const yRange = Math.max(1, yMax - yMin);
+
+      const getX = function(idx) {
+        if (entries.length === 1) return padL + plotW / 2;
+        return padL + (idx / (entries.length - 1)) * plotW;
+      };
+      const getY = function(val) {
+        return padT + ((yMax - val) / yRange) * plotH;
+      };
+
+      const pointsStr = entries.map(function(e, i) {
+        return `${getX(i).toFixed(1)},${getY(e.value).toFixed(1)}`;
+      }).join(" ");
+
+      let svg = `<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block; max-width:520px; margin:0 auto;">`;
+      // 補助線（上限・中間・下限）
+      [yMax, (yMax + yMin) / 2, yMin].forEach(function(yv) {
+        const py = getY(yv).toFixed(1);
+        svg += `<line x1="${padL}" y1="${py}" x2="${W - padR}" y2="${py}" stroke="#eae4d8" stroke-dasharray="3,3" />`;
+        svg += `<text x="${padL - 5}" y="${Number(py) + 4}" text-anchor="end" font-size="10" fill="#6b6358">${yv.toFixed(1)}</text>`;
+      });
+
+      if (entries.length > 1) {
+        svg += `<polyline fill="none" stroke="#3a6b52" stroke-width="2" points="${pointsStr}" />`;
+      }
+
+      entries.forEach(function(e, i) {
+        const cx = getX(i).toFixed(1);
+        const cy = getY(e.value).toFixed(1);
+        const shortDate = `${Number(e.date.slice(5, 7))}/${Number(e.date.slice(8, 10))}`;
+        svg += `<circle cx="${cx}" cy="${cy}" r="3.5" fill="#fdfbf6" stroke="#3a6b52" stroke-width="2" />`;
+        if (entries.length <= 8 || i === 0 || i === entries.length - 1 || i % Math.ceil(entries.length / 6) === 0) {
+          svg += `<text x="${cx}" y="${H - 8}" text-anchor="middle" font-size="9" fill="#6b6358">${shortDate}</text>`;
+        }
+      });
+      svg += `</svg>`;
+      chartContainer.innerHTML = svg;
+
+      // 履歴一覧（新しい順）
+      listEl.innerHTML = "";
+      entries.slice().reverse().forEach(function(e, revIdx, arr) {
+        const prev = arr[revIdx + 1];
+        let diffHtml = "";
+        if (prev) {
+          const d = e.value - prev.value;
+          const cls = d < 0 ? "text-green" : d > 0 ? "text-red" : "";
+          diffHtml = `<span class="history-memo num ${cls}">(${d > 0 ? "+" : ""}${d.toFixed(1)}kg)</span>`;
+        }
+        const dateParts = e.date.split("-");
+        const dObj = new Date(Number(dateParts[0]), Number(dateParts[1]) - 1, Number(dateParts[2]));
+        const label = `${Number(dateParts[0])}/${Number(dateParts[1])}/${Number(dateParts[2])} (${weekdaysJa[dObj.getDay()]})`;
+
+        const row = document.createElement("div");
+        row.className = "history-item";
+        row.innerHTML = `
+          <div class="history-info">
+            <span class="history-title num">${label}${diffHtml}</span>
+          </div>
+          <div class="history-right">
+            <span class="history-amount num">${e.value.toFixed(1)} kg</span>
+            <button class="delete-tx-btn" title="この記録を削除">×</button>
+          </div>
+        `;
+        row.querySelector(".delete-tx-btn").addEventListener("click", function() {
+          if (!confirm(`${label} の体重（${e.value.toFixed(1)}kg）を削除しますか？`)) return;
+          delete weightLogs[e.date];
+          saveData();
+          renderTodayHabits();
+          renderWeightTab();
+          renderCalendar();
+        });
+        listEl.appendChild(row);
       });
     }
 
@@ -1162,6 +1554,7 @@
       }
 
       renderCategoryChips();
+      renderTodayHabits();
 
       const listEl = document.getElementById("category-list");
       listEl.innerHTML = "";
@@ -1302,6 +1695,7 @@
       }
 
       renderCalendar();
+      renderWeightTab();
     }
 
     const catFormTitle = document.getElementById("cat-form-title");
@@ -1337,6 +1731,7 @@
     const closingDayInput = document.getElementById("setting-closing-day");
     const stampMinInput = document.getElementById("setting-stamp-min");
     const stampTextInput = document.getElementById("setting-stamp-text");
+    const weightDaySelect = document.getElementById("setting-weight-day");
 
     function syncSettingsUI() {
       cycleModeSelect.value = cycleSettings.mode;
@@ -1344,18 +1739,21 @@
       closingDayRow.classList.toggle("hidden", cycleSettings.mode !== "custom");
       stampMinInput.value = stampSettings.minCount;
       stampTextInput.value = stampSettings.text;
+      weightDaySelect.value = String(weightDaySetting);
     }
 
     const tabHome = document.getElementById("tab-home");
     const tabCalendar = document.getElementById("tab-calendar");
+    const tabWeight = document.getElementById("tab-weight");
     const tabSettings = document.getElementById("tab-settings");
     const viewHome = document.getElementById("view-home");
     const viewCalendar = document.getElementById("view-calendar");
+    const viewWeight = document.getElementById("view-weight");
     const viewSettings = document.getElementById("view-settings");
 
     function switchTab(target) {
-      [tabHome, tabCalendar, tabSettings].forEach(function(t) { t.classList.remove("active"); });
-      [viewHome, viewCalendar, viewSettings].forEach(function(v) { v.classList.add("hidden"); });
+      [tabHome, tabCalendar, tabWeight, tabSettings].forEach(function(t) { t.classList.remove("active"); });
+      [viewHome, viewCalendar, viewWeight, viewSettings].forEach(function(v) { v.classList.add("hidden"); });
 
       if (target === "home") {
         tabHome.classList.add("active");
@@ -1365,6 +1763,10 @@
         tabCalendar.classList.add("active");
         viewCalendar.classList.remove("hidden");
         renderCalendar();
+      } else if (target === "weight") {
+        tabWeight.classList.add("active");
+        viewWeight.classList.remove("hidden");
+        renderWeightTab();
       } else if (target === "settings") {
         tabSettings.classList.add("active");
         viewSettings.classList.remove("hidden");
@@ -1374,7 +1776,62 @@
 
     tabHome.addEventListener("click", function() { switchTab("home"); });
     tabCalendar.addEventListener("click", function() { switchTab("calendar"); });
+    tabWeight.addEventListener("click", function() { switchTab("weight"); });
     tabSettings.addEventListener("click", function() { switchTab("settings"); });
+
+    // 習慣トグルイベント
+    document.getElementById("toggle-strength-btn").addEventListener("click", function() {
+      if (!habitLogs[todayKeyStr]) habitLogs[todayKeyStr] = {};
+      habitLogs[todayKeyStr].strength = !habitLogs[todayKeyStr].strength;
+      saveData();
+      renderTodayHabits();
+      renderCalendar();
+      showToast(habitLogs[todayKeyStr].strength ? "自重トレ：済にしました" : "自重トレ：未に戻しました");
+    });
+
+    document.getElementById("toggle-walk-btn").addEventListener("click", function() {
+      if (!habitLogs[todayKeyStr]) habitLogs[todayKeyStr] = {};
+      habitLogs[todayKeyStr].walk = !habitLogs[todayKeyStr].walk;
+      saveData();
+      renderTodayHabits();
+      renderCalendar();
+      showToast(habitLogs[todayKeyStr].walk ? "徒歩30分+：済にしました" : "徒歩30分+：未に戻しました");
+    });
+
+    // ホームからの体重記録
+    document.getElementById("home-weight-save-btn").addEventListener("click", function() {
+      const val = Number(document.getElementById("home-weight-input").value);
+      if (!val || val <= 0) return;
+      weightLogs[todayKeyStr] = Math.round(val * 10) / 10;
+      saveData();
+      renderWeightTab();
+      renderCalendar();
+      showToast(`今日の体重 ${weightLogs[todayKeyStr].toFixed(1)}kg を記録しました`);
+    });
+
+    // 体重タブからの体重記録・修正
+    document.getElementById("weight-save-btn").addEventListener("click", function() {
+      const dateStr = document.getElementById("weight-input-date").value;
+      const val = Number(document.getElementById("weight-input-val").value);
+      if (!dateStr || !val || val <= 0) return;
+      weightLogs[dateStr] = Math.round(val * 10) / 10;
+      saveData();
+      renderTodayHabits();
+      renderWeightTab();
+      renderCalendar();
+      showToast(`${dateStr} の体重 ${weightLogs[dateStr].toFixed(1)}kg を保存しました`);
+      document.getElementById("weight-input-val").value = "";
+    });
+
+    // カレンダー表示モード切り替え
+    document.querySelectorAll(".cal-mode-btn").forEach(function(btn) {
+      btn.addEventListener("click", function() {
+        document.querySelectorAll(".cal-mode-btn").forEach(function(b) { b.classList.remove("active"); });
+        btn.classList.add("active");
+        currentCalMode = btn.dataset.calmode;
+        renderCalendar();
+      });
+    });
 
     document.getElementById("cal-prev-btn").addEventListener("click", function() {
       calMonth--;
@@ -1436,6 +1893,13 @@
       saveData();
       renderAll();
       showToast("印鑑設定を保存しました");
+    });
+
+    document.getElementById("save-weight-day-btn").addEventListener("click", function() {
+      weightDaySetting = Number(weightDaySelect.value);
+      saveData();
+      renderTodayHabits();
+      showToast("体重記録の曜日を保存しました");
     });
 
     document.getElementById("save-cycle-btn").addEventListener("click", function() {
@@ -1541,7 +2005,10 @@
         categories: categories,
         transactions: transactions,
         cycleSettings: cycleSettings,
-        stampSettings: stampSettings
+        stampSettings: stampSettings,
+        habitLogs: habitLogs,
+        weightLogs: weightLogs,
+        weightDaySetting: weightDaySetting
       };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
@@ -1581,6 +2048,9 @@
           transactions = data.transactions;
           if (data.cycleSettings) cycleSettings = data.cycleSettings;
           if (data.stampSettings) stampSettings = data.stampSettings;
+          if (data.habitLogs && typeof data.habitLogs === "object") habitLogs = data.habitLogs;
+          if (data.weightLogs && typeof data.weightLogs === "object") weightLogs = data.weightLogs;
+          if (typeof data.weightDaySetting === "number") weightDaySetting = data.weightDaySetting;
           selectedCategoryId = categories[0] ? categories[0].id : null;
 
           saveData();
