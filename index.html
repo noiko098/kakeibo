@@ -545,6 +545,75 @@
       margin: 4px 0 0 0;
     }
 
+    /* 週間振り返りマトリクス */
+    .week-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .week-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      font-size: 12px;
+    }
+    .week-table th,
+    .week-table td {
+      border: 1px solid var(--line-soft);
+      text-align: center;
+      padding: 6px 2px;
+    }
+    .week-table th {
+      background: var(--bg-paper);
+      color: var(--ink-sub);
+      font-weight: bold;
+      font-size: 11px;
+    }
+    .week-table th.sun { color: var(--accent-red); }
+    .week-table th.sat { color: var(--accent-blue); }
+    .week-table td.habit-label {
+      text-align: left;
+      padding-left: 6px;
+      font-weight: bold;
+      width: 68px;
+      background: #fffefb;
+    }
+    .week-table td.habit-count {
+      font-weight: bold;
+      width: 40px;
+      background: var(--bg-paper);
+    }
+    .week-cell-btn {
+      width: 100%;
+      height: 28px;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--serif);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 0;
+    }
+    .week-cell-btn.done-strength {
+      color: var(--accent-blue);
+      background: #f0f4f8;
+    }
+    .week-cell-btn.done-walk {
+      color: var(--accent-green);
+      background: #f0f6f2;
+    }
+    .week-cell-btn.missed {
+      color: var(--ink-faint);
+    }
+    .week-cell-btn.today-col {
+      outline: 1.5px solid var(--ink-main);
+      outline-offset: -1.5px;
+    }
+
     /* カレンダー＆ハンコ */
     .cal-mode-bar {
       display: flex;
@@ -869,6 +938,17 @@
 
   <!-- 画面2：カレンダー -->
   <div id="view-calendar" class="hidden">
+    <!-- 週間振り返りマトリクス -->
+    <div class="card">
+      <div class="week-nav">
+        <button type="button" id="week-prev-btn" class="cal-nav-btn">＜ 前週</button>
+        <span id="week-range-label" class="num" style="font-weight: bold; font-size: 14px;"></span>
+        <button type="button" id="week-next-btn" class="cal-nav-btn">翌週 ＞</button>
+      </div>
+      <div id="week-habit-table-wrap"></div>
+      <p class="cat-sub" style="margin-top: 6px;">※マスをタップすると達成／未達成を切り替えられます</p>
+    </div>
+
     <div class="card">
       <div class="cal-mode-bar">
         <div class="period-toggle">
@@ -1066,17 +1146,14 @@
       minCount: 1,
       text: "済"
     };
-    // 追加：習慣ログ（{ "YYYY-MM-DD": { strength: true, walk: false } }）
     let habitLogs = {};
-    // 追加：体重ログ（{ "YYYY-MM-DD": 68.5 }）
     let weightLogs = {};
-    // 追加：体重記録の目安曜日（6 = 土曜日）
     let weightDaySetting = 6;
 
     let selectedCategoryId = categories[0] ? categories[0].id : null;
     let editingCategoryId = null;
     let currentHistoryFilter = "all";
-    let currentCalMode = "budget"; // "budget" | "strength" | "walk"
+    let currentCalMode = "budget";
 
     function loadData() {
       const saved = localStorage.getItem(STORAGE_KEY);
@@ -1126,6 +1203,7 @@
     let calMonth = todayStart.getMonth();
     const todayKeyStr = toDateKey(todayStart);
     let selectedCalDateKey = todayKeyStr;
+    let weekOffset = 0;
 
     document.getElementById("input-date").value = todayKeyStr;
     document.getElementById("weight-input-date").value = todayKeyStr;
@@ -1296,7 +1374,80 @@
       homeWeightInput.value = weightLogs[todayKeyStr] !== undefined ? weightLogs[todayKeyStr] : "";
     }
 
+    // 週間振り返りマトリクスの描画
+    function renderWeekHabitTable() {
+      const targetStart = new Date(startOfWeek);
+      targetStart.setDate(targetStart.getDate() + weekOffset * 7);
+      const targetEnd = new Date(targetStart);
+      targetEnd.setDate(targetEnd.getDate() + 6);
+
+      document.getElementById("week-range-label").textContent =
+        `${targetStart.getMonth() + 1}/${targetStart.getDate()}〜${targetEnd.getMonth() + 1}/${targetEnd.getDate()}`;
+
+      const days = [];
+      for (let i = 0; i < 7; i++) {
+        const d = new Date(targetStart);
+        d.setDate(d.getDate() + i);
+        days.push({
+          date: d,
+          key: toDateKey(d),
+          label: `${weekdaysJa[d.getDay()]}<br>${d.getDate()}`,
+          isSat: d.getDay() === 6,
+          isSun: d.getDay() === 0,
+          isToday: toDateKey(d) === todayKeyStr,
+          isFuture: d > todayStart
+        });
+      }
+
+      let html = `<table class="week-table"><thead><tr><th></th>`;
+      days.forEach(function(d) {
+        const cls = d.isSun ? "sun" : d.isSat ? "sat" : "";
+        html += `<th class="${cls} num">${d.label}</th>`;
+      });
+      html += `<th>計</th></tr></thead><tbody>`;
+
+      const habits = [
+        { id: "strength", name: "自重", mark: "筋", doneCls: "done-strength" },
+        { id: "walk", name: "徒歩30+", mark: "歩", doneCls: "done-walk" }
+      ];
+
+      habits.forEach(function(h) {
+        let count = 0;
+        html += `<tr><td class="habit-label">${h.name}</td>`;
+        days.forEach(function(d) {
+          const isDone = !!(habitLogs[d.key] && habitLogs[d.key][h.id]);
+          if (isDone) count++;
+          const cls = [
+            "week-cell-btn",
+            isDone ? h.doneCls : "missed",
+            d.isToday ? "today-col" : ""
+          ].join(" ");
+          const text = isDone ? h.mark : (d.isFuture ? "" : "－");
+          html += `<td style="padding:0;"><button type="button" class="${cls}" data-key="${d.key}" data-habit="${h.id}">${text}</button></td>`;
+        });
+        html += `<td class="habit-count num">${count}/7</td></tr>`;
+      });
+
+      html += `</tbody></table>`;
+      const wrap = document.getElementById("week-habit-table-wrap");
+      wrap.innerHTML = html;
+
+      wrap.querySelectorAll(".week-cell-btn").forEach(function(btn) {
+        btn.addEventListener("click", function() {
+          const key = btn.dataset.key;
+          const habit = btn.dataset.habit;
+          if (!habitLogs[key]) habitLogs[key] = {};
+          habitLogs[key][habit] = !habitLogs[key][habit];
+          saveData();
+          renderWeekHabitTable();
+          renderTodayHabits();
+          renderCalendar();
+        });
+      });
+    }
+
     function renderCalendar() {
+      renderWeekHabitTable();
       const cycle = getCurrentCycle();
       document.getElementById("cal-month-label").textContent = `${calYear}年${calMonth + 1}月`;
 
@@ -1476,7 +1627,6 @@
       }).join(" ");
 
       let svg = `<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block; max-width:520px; margin:0 auto;">`;
-      // 補助線（上限・中間・下限）
       [yMax, (yMax + yMin) / 2, yMin].forEach(function(yv) {
         const py = getY(yv).toFixed(1);
         svg += `<line x1="${padL}" y1="${py}" x2="${W - padR}" y2="${py}" stroke="#eae4d8" stroke-dasharray="3,3" />`;
@@ -1821,6 +1971,16 @@
       renderCalendar();
       showToast(`${dateStr} の体重 ${weightLogs[dateStr].toFixed(1)}kg を保存しました`);
       document.getElementById("weight-input-val").value = "";
+    });
+
+    // 週間振り返りナビ
+    document.getElementById("week-prev-btn").addEventListener("click", function() {
+      weekOffset--;
+      renderWeekHabitTable();
+    });
+    document.getElementById("week-next-btn").addEventListener("click", function() {
+      weekOffset++;
+      renderWeekHabitTable();
     });
 
     // カレンダー表示モード切り替え
